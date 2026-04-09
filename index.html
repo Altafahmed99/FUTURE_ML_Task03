@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartScreen AI | Enterprise Resume Analytics</title>
+    <link rel="icon" href="data:,">
+    <!-- Tailwind CSS v3.4 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(12px); }
+        .gradient-bg { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
+        .gradient-text { 
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); 
+            background-clip: text;
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            color: transparent;
+        }
+        .card-hover:hover { transform: translateY(-4px); transition: all 0.3s ease; }
+        .pulse-border { animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { border-color: #6366f1; } 50% { border-color: #a855f7; } 100% { border-color: #6366f1; } }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass border-b border-gray-200 py-4 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="p-2 gradient-bg rounded-lg shadow-lg">
+                    <i data-lucide="brain-circuit" class="text-white w-6 h-6"></i>
+                </div>
+                <span class="text-2xl font-bold tracking-tight gradient-text">SmartScreen AI</span>
+            </div>
+            <div class="flex gap-6 items-center">
+                <a href="#" class="text-sm font-medium text-gray-600 hover:text-indigo-600">Analytics</a>
+                <a href="#" class="text-sm font-medium text-gray-600 hover:text-indigo-600">History</a>
+                <div class="h-6 w-px bg-gray-200"></div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-xs font-bold">JD</div>
+                    <span class="text-sm font-semibold">User Dashboard</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left: Inputs -->
+        <div class="lg:col-span-5 space-y-6">
+            <!-- JD Input -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="file-text" class="text-indigo-500 w-5 h-5"></i>
+                    <h2 class="font-bold text-lg">Job Description</h2>
+                </div>
+                <textarea id="job-description" rows="8" 
+                    placeholder="Paste the full job requirements here to find the perfect match..."
+                    class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all text-sm"></textarea>
+            </div>
+
+            <!-- Upload Zone -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="users" class="text-indigo-500 w-5 h-5"></i>
+                    <h2 class="font-bold text-lg">Candidate Resumes</h2>
+                </div>
+                <div id="drop-zone" class="border-2 border-dashed border-gray-200 rounded-xl p-8 text-center hover:border-indigo-400 transition-colors cursor-pointer group">
+                    <i data-lucide="upload-cloud" class="w-10 h-10 text-gray-400 group-hover:text-indigo-500 mx-auto mb-3"></i>
+                    <p class="text-sm text-gray-500">Drag and drop PDFs or click to select files</p>
+                    <input type="file" id="file-input" multiple class="hidden" accept=".pdf,.txt">
+                    <div id="file-list" class="mt-4 text-xs text-indigo-600 font-medium space-y-1"></div>
+                </div>
+
+                <button id="screen-btn" class="w-full mt-6 py-4 gradient-bg text-white font-bold rounded-xl shadow-lg shadow-indigo-200 hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    Screen Candidates
+                </button>
+            </div>
+
+            <!-- Stats Mini Card -->
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
+                    <p class="text-xs text-indigo-600 font-bold uppercase">Candidate Pool</p>
+                    <p class="text-2xl font-black text-indigo-900">66,000+</p>
+                </div>
+                <div id="search-local-btn" class="bg-purple-50 p-4 rounded-xl border border-purple-100 cursor-pointer hover:bg-purple-100 transition-colors">
+                    <p class="text-xs text-purple-600 font-bold uppercase">Discover Fresh Talent</p>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-sm font-bold text-purple-900">Search Dataset</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 text-purple-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Results -->
+        <div class="lg:col-span-7 space-y-6">
+            <div id="results-container" class="space-y-4">
+                <!-- Welcome State -->
+                <div id="welcome-card" class="bg-gradient-to-br from-indigo-500 to-purple-600 p-10 rounded-3xl text-white shadow-xl relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h1 class="text-3xl font-bold mb-4">Awaiting Analysis...</h1>
+                        <p class="opacity-90 mb-6 max-w-md">Our AI engine is ready to process resumes and identify top candidates using multi-factor vector matching.</p>
+                        <div class="flex gap-4">
+                            <div class="flex items-center gap-2 text-sm bg-white/20 px-3 py-1 rounded-full"><i data-lucide="check" class="w-4 h-4"></i> Skill Gaps</div>
+                            <div class="flex items-center gap-2 text-sm bg-white/20 px-3 py-1 rounded-full"><i data-lucide="check" class="w-4 h-4"></i> Experience Audit</div>
+                        </div>
+                    </div>
+                    <i data-lucide="scan-search" class="absolute -bottom-10 -right-10 w-64 h-64 text-white/10"></i>
+                </div>
+
+                <!-- Leaderboard (Hidden by default) -->
+                <div id="leaderboard" class="hidden">
+                    <div class="flex justify-between items-end mb-4">
+                        <div>
+                            <h2 class="text-xl font-bold">Top Rankings</h2>
+                            <p id="jd-category-label" class="text-sm text-gray-500">Categorized by AI Engine</p>
+                        </div>
+                        <div class="text-right">
+                            <span id="candidate-count" class="text-xs font-bold bg-gray-200 px-2 py-1 rounded text-gray-700">0 Candidates</span>
+                        </div>
+                    </div>
+                    <div id="rankings-list" class="space-y-4">
+                        <!-- Ranking Cards injected here -->
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="loader" class="hidden py-20 text-center">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-indigo-500 border-t-transparent"></div>
+                    <p class="mt-4 text-gray-500 font-medium">AI Analyzing Resumes...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Detailed Skill Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/60 hidden z-[100] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-8 relative shadow-2xl scale-95 transition-transform duration-300" id="modal-box">
+            <button id="close-modal" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-gray-100 rounded-full"><i data-lucide="x" class="w-6 h-6"></i></button>
+            <div id="modal-content" class="space-y-6"></div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const screenBtn = document.getElementById('screen-btn');
+        const searchLocalBtn = document.getElementById('search-local-btn');
+        const rankingsList = document.getElementById('rankings-list');
+        const leaderboard = document.getElementById('leaderboard');
+        const welcomeCard = document.getElementById('welcome-card');
+        const loader = document.getElementById('loader');
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-indigo-500', 'bg-indigo-50');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-50');
+            fileInput.files = e.dataTransfer.files;
+            updateFileList();
+        });
+        fileInput.addEventListener('change', updateFileList);
+
+        function updateFileList() {
+            fileList.innerText = `${fileInput.files.length} files selected`;
+        }
+
+        // Action: Screen
+        screenBtn.addEventListener('click', async () => {
+            const jd = document.getElementById('job-description').value;
+            const files = fileInput.files;
+
+            if (!jd || files.length === 0) {
+                alert("Please provide both a Job Description and Resumes!");
+                return;
+            }
+
+            welcomeCard.classList.add('hidden');
+            leaderboard.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            const formData = new FormData();
+            formData.append('job_description', jd);
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+
+            try {
+                const response = await fetch('/screen', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                renderResults(data);
+            } catch (err) {
+                console.error(err);
+                alert("API connection failed. Make sure the FastAPI server is running.");
+                loader.classList.add('hidden');
+                welcomeCard.classList.remove('hidden');
+            }
+        });
+
+        // Action: Local Search (Taps into the 66k dataset)
+        searchLocalBtn.addEventListener('click', async () => {
+            const jd = document.getElementById('job-description').value;
+            
+            // Show loading state
+            welcomeCard.classList.add('hidden');
+            leaderboard.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            try {
+                // Detect category from JD if possible, or default to first few words
+                const category = jd.split(' ')[0] || "Data Science";
+                const response = await fetch(`/search_pool?category=${category}&count=5`);
+                const data = await response.json();
+                
+                // Adapt dataset format to match leaderboard format
+                const adaptedData = {
+                    job_role: `Dataset Search: ${category}`,
+                    total_screened: 66000,
+                    rankings: data.map((item, i) => ({
+                        candidate_name: `Dataset Candidate #${item.id}`,
+                        composite_score: 0.85 - (i * 0.05), // Mock score for sample view
+                        tier: "Verified Candidate",
+                        ai_category: item.category,
+                        matched_skills: ["Found in History", "Dataset Match"],
+                        missing_skills: []
+                    }))
+                };
+                renderResults(adaptedData);
+            } catch (err) {
+                console.error(err);
+                alert("Could not reach the Dataset Search pool.");
+                loader.classList.add('hidden');
+                welcomeCard.classList.remove('hidden');
+            }
+        });
+
+        function renderResults(data) {
+            loader.classList.add('hidden');
+            leaderboard.classList.remove('hidden');
+            document.getElementById('jd-category-label').innerText = `AI Optimized for: ${data.job_role}`;
+            document.getElementById('candidate-count').innerText = `${data.total_screened} Candidates Screened`;
+            
+            rankingsList.innerHTML = '';
+            
+            data.rankings.forEach((candidate, index) => {
+                const score = (candidate.composite_score * 100).toFixed(0);
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover cursor-pointer";
+                
+                const tierColor = index === 0 ? "text-green-600 bg-green-50" : "text-gray-600 bg-gray-50";
+                
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex gap-4">
+                            <div class="text-2xl font-black text-gray-300">#${index + 1}</div>
+                            <div>
+                                <h3 class="font-bold text-lg">${candidate.candidate_name}</h3>
+                                <div class="flex gap-2 mt-1">
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${tierColor}">${candidate.tier}</span>
+                                    <span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[10px] font-bold uppercase">${candidate.ai_category}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-black text-indigo-600 line-height-1 leading-none">${score}%</div>
+                            <div class="text-[10px] uppercase font-bold text-gray-400 mt-1">Match Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 flex flex-wrap gap-2">
+                        ${candidate.matched_skills.slice(0, 5).map(s => `<span class="px-2 py-1 bg-green-50 text-green-700 text-[10px] rounded-md font-medium border border-green-100 flex items-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> ${s}</span>`).join('')}
+                        ${candidate.missing_skills.length > 0 ? `<span class="px-2 py-1 bg-red-50 text-red-400 text-[10px] rounded-md font-medium border border-red-100">+ ${candidate.missing_skills.length} Gaps</span>` : ''}
+                    </div>
+                `;
+
+                // Add detail click listener
+                card.onclick = () => showCandidateDetails(candidate);
+                
+                rankingsList.appendChild(card);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function showCandidateDetails(candidate) {
+            const modal = document.getElementById('modal');
+            const modalContent = document.getElementById('modal-content');
+            const modalBox = document.getElementById('modal-box');
+
+            modalContent.innerHTML = `
+                <div class="flex items-center gap-4 mb-6">
+                    <div class="w-16 h-16 gradient-bg rounded-2xl flex items-center justify-center text-white text-2xl font-black">
+                        ${candidate.candidate_name.charAt(0)}
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold">${candidate.candidate_name}</h2>
+                        <p class="text-sm font-bold text-indigo-600 uppercase tracking-widest">${candidate.ai_category}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-4 bg-gray-50 rounded-2xl">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Match Grade</p>
+                        <p class="text-lg font-bold">${candidate.tier}</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-2xl">
+                        <p class="text-xs font-bold text-gray-400 uppercase mb-1">Overall Score</p>
+                        <p class="text-lg font-bold text-indigo-600">${(candidate.composite_score * 100).toFixed(1)}%</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold mb-3 flex items-center gap-2">
+                        <i data-lucide="check-circle" class="text-green-500 w-5 h-5"></i> 
+                        Matched Competencies
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        ${candidate.matched_skills.map(s => `<span class="px-3 py-1.5 bg-green-50 text-green-700 text-xs rounded-lg border border-green-100 font-semibold">${s}</span>`).join('')}
+                    </div>
+                </div>
+
+                ${candidate.missing_skills.length > 0 ? `
+                <div>
+                    <h3 class="font-bold mb-3 flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="text-amber-500 w-5 h-5"></i> 
+                        Development Areas (Skill Gaps)
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        ${candidate.missing_skills.map(s => `<span class="px-3 py-1.5 bg-amber-50 text-amber-700 text-xs rounded-lg border border-amber-100 font-semibold">${s}</span>`).join('')}
+                    </div>
+                </div>` : ''}
+
+                <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
+                   <div class="text-sm text-gray-500">
+                        <span class="font-bold">Experience Detected:</span> ${candidate.experience_years ? candidate.experience_years + ' years' : 'N/A'}
+                   </div>
+                   <button class="px-6 py-2 bg-gray-900 text-white rounded-xl font-bold text-sm hover:bg-black transition-colors">Download Report</button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => modalBox.classList.remove('scale-95'), 10);
+            lucide.createIcons();
+        }
+
+        document.getElementById('close-modal').onclick = () => {
+            const modal = document.getElementById('modal');
+            const modalBox = document.getElementById('modal-box');
+            modalBox.classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 200);
+        };
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

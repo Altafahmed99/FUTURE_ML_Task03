@@ -1,0 +1,30 @@
+# Project dependencies for Resume Screening System
+
+# Core ML & NLP
+spacy
+nltk
+scikit-learn
+pandas
+numpy
+joblib
+
+# PDF & File Handling
+PyPDF2
+pdfminer.six
+python-docx
+
+# Web API
+fastapi
+uvicorn
+pydantic
+python-multipart
+
+# Advanced Scoring (Semantic)
+sentence-transformers
+transformers
+torch
+
+# Visualization (Optional/Dev)
+matplotlib
+seaborn
+plotly
